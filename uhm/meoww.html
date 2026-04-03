@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday! 🎂</title>
+    <!-- Google Fonts for aesthetic typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        /* Base Styles & Pastel Gradient Background */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(-45deg, #ffb3ba, #ffdfba, #ffffba, #baffc9, #bae1ff);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #555;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Splash Screen (Gift Box) */
+        #splash-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease;
+        }
+
+        .gift-btn {
+            font-size: 80px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            animation: bounce 2s infinite;
+            transition: transform 0.3s ease;
+        }
+
+        .gift-btn:hover {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-30px); }
+            60% { transform: translateY(-15px); }
+        }
+
+        /* Main Content - Hidden initially */
+        #main-content {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            padding: 40px 20px;
+            box-sizing: border-box;
+            text-align: center;
+            opacity: 0;
+            animation: fadeIn 2s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Pacifico', cursive;
+            color: #ff6b81;
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+
+        /* Polaroid Gallery */
+        .gallery {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .polaroid {
+            background: white;
+            padding: 10px 10px 20px 10px;
+            border-radius: 5px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            width: 200px;
+        }
+
+        .polaroid img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 3px;
+        }
+
+        .polaroid p {
+            margin: 10px 0 0 0;
+            font-family: 'Pacifico', cursive;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .polaroid:nth-child(odd) { transform: rotate(-3deg); }
+        .polaroid:nth-child(even) { transform: rotate(3deg); }
+        .polaroid:hover {
+            transform: scale(1.1) rotate(0deg);
+            z-index: 10;
+        }
+
+        /* Interactive Button */
+        .cute-btn {
+            background: #ff9a9e;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 154, 158, 0.4);
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .cute-btn:hover {
+            background: #fecfef;
+            color: #ff6b81;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 154, 158, 0.6);
+        }
+
+        /* --- NEW: Video Modal Styles --- */
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 200; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(255, 255, 255, 0.2); 
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .modal-content {
+            width: 90%;
+            max-width: 700px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .close-btn {
+            color: #ff6b81;
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            font-size: 35px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .close-btn:hover {
+            color: #ff9a9e;
+            transform: scale(1.2);
+        }
+
+        video {
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+            outline: none;
+        }
+
+        /* Floating Bubbles/Circles Background */
+        .circles {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+        
+        .circles li {
+            position: absolute;
+            display: block;
+            list-style: none;
+            width: 20px; height: 20px;
+            background: rgba(255, 255, 255, 0.5);
+            animation: animate 25s linear infinite;
+            bottom: -150px;
+            border-radius: 50%;
+        }
+
+        .circles li:nth-child(1) { left: 25%; width: 80px; height: 80px; animation-delay: 0s; }
+        .circles li:nth-child(2) { left: 10%; width: 20px; height: 20px; animation-delay: 2s; animation-duration: 12s; }
+        .circles li:nth-child(3) { left: 70%; width: 20px; height: 20px; animation-delay: 4s; }
+        .circles li:nth-child(4) { left: 40%; width: 60px; height: 60px; animation-delay: 0s; animation-duration: 18s; }
+        .circles li:nth-child(5) { left: 65%; width: 20px; height: 20px; animation-delay: 0s; }
+
+        @keyframes animate {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; border-radius: 0; }
+            100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; border-radius: 50%; }
+        }
+    </style>
+</head>
+<body>
+
+    <ul class="circles">
+        <li></li><li></li><li></li><li></li><li></li>
+    </ul>
+
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <h2 style="font-family: 'Quicksand'; color: #ff6b81;">I have a special delivery for you...</h2>
+        <button class="gift-btn" onclick="openGift()">🎁</button>
+        <p>Tap the gift!</p>
+    </div>
+
+    <!-- Main Website Content -->
+    <div id="main-content">
+        <div class="glass-card">
+            <h1>Happy Birthday, [Friend's Name]! 🎈</h1>
+            <p>Another trip around the sun! I wanted to make something special just for you. Wishing you a day filled with love, laughter, and endless cake.</p>
+            <!-- NEW: Button now opens the video modal -->
+            <button class="cute-btn" onclick="openVideoModal()">Click for Extra Magic ✨</button>
+        </div>
+
+        <div class="glass-card">
+            <h2 style="font-family: 'Pacifico'; color: #ff6b81; font-size: 2.5rem;">Our Favorite Memories</h2>
+            <div class="gallery">
+                <div class="polaroid">
+                    <img src="https://images.unsplash.com/photo-1517456793572-1d8efd6dc135?auto=format&fit=crop&w=300&q=80" alt="Memory 1">
+                    <p>That time we...</p>
+                </div>
+                <div class="polaroid">
+                    <img src="https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=300&q=80" alt="Memory 2">
+                    <p>Best day ever!</p>
+                </div>
+                <div class="polaroid">
+                    <img src="https://images.unsplash.com/photo-1464347744102-11db6282f854?auto=format&fit=crop&w=300&q=80" alt="Memory 3">
+                    <p>Unforgettable ✨</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h2 style="font-family: 'Pacifico'; color: #ff6b81; font-size: 2rem;">A Little Note...</h2>
+            <p>Thank you for being such an amazing friend. I'm so grateful for all the inside jokes, the late-night talks, and every adventure in between. Here is to making many more memories this year! You deserve the absolute best today and always.</p>
+            <p><strong>Love, [Your Name] 💖</strong></p>
+        </div>
+    </div>
+
+    <!-- --- NEW: The Video Modal --- -->
+    <div id="videoModal" class="modal">
+        <div class="modal-content glass-card">
+            <span class="close-btn" onclick="closeVideoModal()">&times;</span>
+            <h2 style="font-family: 'Pacifico'; color: #ff6b81; margin-top: 0;">A special message for you!</h2>
+            
+            <!-- Replace 'YOUR_VIDEO_FILE.mp4' with the name of your video -->
+            <video id="myVideo" controls>
+                <source src="YOUR_VIDEO_FILE.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            
+            <!-- PRO TIP: If you want to use a YouTube video instead, delete the <video> block above and uncomment the <iframe> below! -->
+            <!-- <iframe width="100%" height="315" src="https://www.youtube.com/embed/YOUR_YOUTUBE_ID" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="border-radius: 15px;"></iframe> -->
+            
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        function openGift() {
+            const splash = document.getElementById('splash-screen');
+            const mainContent = document.getElementById('main-content');
+            
+            splash.style.opacity = '0';
+            
+            setTimeout(() => {
+                splash.style.display = 'none';
+                mainContent.style.display = 'block';
+                shootConfetti();
+                setTimeout(shootConfetti, 500);
+                setTimeout(shootConfetti, 1000);
+            }, 1000); 
+        }
+
+        // --- NEW: Video Modal Functions ---
+        function openVideoModal() {
+            const modal = document.getElementById("videoModal");
+            const video = document.getElementById("myVideo");
+            
+            modal.style.display = "flex";
+            // Tiny delay to allow display:flex to apply before changing opacity for a smooth fade
+            setTimeout(() => {
+                modal.style.opacity = "1";
+                shootConfetti(); // Pop confetti when the video opens too!
+                video.play(); // Auto-play the video when opened
+            }, 10);
+        }
+
+        function closeVideoModal() {
+            const modal = document.getElementById("videoModal");
+            const video = document.getElementById("myVideo");
+            
+            modal.style.opacity = "0";
+            
+            setTimeout(() => {
+                modal.style.display = "none";
+                video.pause(); // Pause video when closed so it doesn't play in the background
+                video.currentTime = 0; // Reset video to beginning
+            }, 500);
+        }
+
+        // Close modal if user clicks outside the glass card
+        window.onclick = function(event) {
+            const modal = document.getElementById("videoModal");
+            if (event.target == modal) {
+                closeVideoModal();
+            }
+        }
+
+        function shootConfetti() {
+            const duration = 3000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ffb3ba', '#ffdfba', '#ffffba', '#baffc9', '#bae1ff']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ffb3ba', '#ffdfba', '#ffffba', '#baffc9', '#bae1ff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+    </script>
+</body>
+</html>
